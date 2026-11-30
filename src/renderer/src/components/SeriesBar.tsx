@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, ChevronDown, Film, Loader2, ListOrdered, Scissors, Star, Tv, X } from 'lucide-react'
 import { EPISODE_GROUP_TYPES } from '@shared/episode-order'
 import { parseFileEpisode } from '@shared/rename'
-import { episodeRefFromFile, movieQueryFromFile, seriesQueryFromFile, tmdbImageUrl } from '@shared/tmdb-match'
+import { episodeRefFromFile, movieQueryFromFile, sanitizeTitle, seriesQueryFromFile, tmdbImageUrl } from '@shared/tmdb-match'
 import { Button } from '@/components/ui/button'
 import type { TmdbEpisodeGroup } from '@shared/types'
 import type { Derived } from '@/lib/rows'
@@ -61,11 +61,12 @@ export function SeriesBar({ derived }: { derived: Derived }) {
     const target = tmdb.show ?? tmdb.movie
     if (derived.rows.length === 0 && !target) return null
 
-    /** Name mit Jahr wie angezeigt in die Zwischenablage, z. B. für Ordnernamen */
+    /** Name mit Jahr in die Zwischenablage, ordnernamentauglich („South Park: X“ → „South Park - X“) */
     async function copyTitle() {
         if (!target) return
         try {
-            await navigator.clipboard.writeText(target.year ? `${target.name} (${target.year})` : target.name)
+            const name = sanitizeTitle(target.name)
+            await navigator.clipboard.writeText(target.year ? `${name} (${target.year})` : name)
             setCopied(true)
         } catch {
             // Zwischenablage nicht verfügbar: kein Hinweis
