@@ -61,6 +61,18 @@ export function detectEdition(fileName: string, folders: string[] = []): string 
 
 const isUpscale = (name: string) => name.includes('upsuhd') || name.includes('upscale')
 
+/** Release-Kürzel der Streamingdienste, z. B. „….2160p.AMZN.WEB.H265“; nur als eigenes Wort */
+const STREAMING_TAGS: [RegExp, string][] = [
+    [/(?<![a-z0-9])amzn(?![a-z0-9])/, 'Amazon'],
+    [/(?<![a-z0-9])nf(?![a-z0-9])/, 'Netflix'],
+    [/(?<![a-z0-9])dsnp(?![a-z0-9])/, 'Disney+'],
+    [/(?<![a-z0-9])atvp(?![a-z0-9])/, 'ATVP']
+]
+
+function streamingFromName(name: string): string | null {
+    return STREAMING_TAGS.find(([tag]) => tag.test(name))?.[1] ?? null
+}
+
 /** Quellen, die am Namen erkannt werden (erst Dateiname, dann Ordnernamen) */
 function sourceFromName(name: string, upscale: boolean): string | null {
     if (name.includes('atvp')) return 'ATVP'
@@ -95,6 +107,12 @@ export function detectSource(fileName: string, fullPath: string, defaultSource: 
     if (name.includes('dsnp') || path.includes('dsnp') || path.includes('disney')) return 'Disney+'
     if (path.includes('amazon')) return 'Amazon'
     if (path.includes('netflix')) return 'Netflix'
+
+    // Ein Streamingdienst ist genauer als das allgemeine WEB daneben, egal ob in Datei- oder Ordnername
+    for (const candidate of [name, ...folders.map((folder) => folder.toLowerCase())]) {
+        const streaming = streamingFromName(candidate)
+        if (streaming) return streaming
+    }
 
     const fromFileName = sourceFromName(name, upscale)
     if (fromFileName) return fromFileName

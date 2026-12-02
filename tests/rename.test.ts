@@ -54,6 +54,13 @@ describe('detectEdition / detectSource', () => {
         expect(detectEdition('Rated.R.Movie')).toBeNull()
     })
 
+    it('Kürzel eines Streamingdienstes gehen vor dem allgemeinen WEB', () => {
+        expect(detectSource('Geklaute.Weihnachten.2026.German.DL.EAC3.2160p.DV.HDR10Plus.AMZN.WEB.H265-iSSEYMiYAKE', 'x', 'TV')).toBe('Amazon')
+        expect(detectSource('Show.S01E01.German.DL.1080p.NF.WEB.h264', 'x', 'TV')).toBe('Netflix')
+        expect(detectSource('Show.S01E01.WEB', 'x', 'TV', ['Show.S01.German.DL.1080p.AMZN.WEB-DL'])).toBe('Amazon')
+        expect(detectSource('Infinity.2020.WEB', 'x', 'TV')).toBe('Web')
+    })
+
     it('fällt auf die Standard-Quelle zurück', () => {
         expect(detectSource('Show.S01E01.x264', 'C:\\in\\Show.S01E01.x264.mkv', 'TV')).toBe('TV')
     })
@@ -126,7 +133,7 @@ describe('Quellerkennung über Ordnernamen', () => {
 describe('buildTargetStem', () => {
     it('baut das Schema wie das CLI mit kleinem e und Unknown als Platzhalter', () => {
         expect(buildTargetStem(file('The.Expanse.2015.S02E01.German.DL.EAC3.2160p.DV.HDR.AMZN.WEB.H265-ZeroTwo'), 'Web')).toBe(
-            'S02e01 - Unknown {source-Web}'
+            'S02e01 - Unknown {source-Amazon}'
         )
     })
 
