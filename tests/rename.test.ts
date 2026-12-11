@@ -54,6 +54,17 @@ describe('detectEdition / detectSource', () => {
         expect(detectEdition('Rated.R.Movie')).toBeNull()
     })
 
+    it('erkennt IMAX als Edition, auch aus dem Ordnernamen', () => {
+        expect(
+            detectEdition('Spider-Man - Brand New Day (2026)', [
+                'Spider-Man.4.Brand.New.Day.2026.IMAX.German.DTSHD.Dubbed.DL.2160p.CORE.WEB.DV.HDR.x265-VECTOR'
+            ])
+        ).toBe('IMAX')
+        expect(detectEdition('Movie.IMAX.UPSUHD')).toBe('IMAX-Upscale')
+        expect(detectEdition('Movie.Extended.IMAX')).toBe('Extended')
+        expect(detectEdition('Maximum.Overdrive')).toBeNull()
+    })
+
     it('Kürzel eines Streamingdienstes gehen vor dem allgemeinen WEB', () => {
         expect(detectSource('Geklaute.Weihnachten.2026.German.DL.EAC3.2160p.DV.HDR10Plus.AMZN.WEB.H265-iSSEYMiYAKE', 'x', 'TV')).toBe('Amazon')
         expect(detectSource('Show.S01E01.German.DL.1080p.NF.WEB.h264', 'x', 'TV')).toBe('Netflix')

@@ -127,7 +127,7 @@ describe('Filme', () => {
 
     it('benennt den Film mit Titel, Jahr, Edition und Quelle', () => {
         const dune = file('Dune.Part.Two.2024.IMAX.German.DL.2160p.UHD.BluRay.x265-GROUP')
-        expect(buildTargetStem(dune, 'Web', '', { title: 'Dune - Part Two', year: 2024 })).toBe('Dune - Part Two (2024) {source-UHD}')
+        expect(buildTargetStem(dune, 'Web', '', { title: 'Dune - Part Two', year: 2024 })).toBe('Dune - Part Two (2024) {edition-IMAX} {source-UHD}')
         const extended = file('Movie.2010.Extended.German.DL.1080p.BluRay')
         expect(buildTargetStem(extended, 'Web', '', { title: 'Movie', year: 2010 })).toBe('Movie (2010) {edition-Extended} {source-BluRay}')
         expect(buildTargetStem(extended, 'Web')).toBe(extended.name)

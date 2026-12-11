@@ -48,12 +48,11 @@ export function detectEdition(fileName: string, folders: string[] = []): string 
     const name = [fileName, ...folders].join(' ').toLowerCase()
     const extended = name.includes('extended')
     const unrated = /(?<![a-z])unrated(?![a-z])/.test(name)
+    const imax = /(?<![a-z])imax(?![a-z])/.test(name)
     const upscale = name.includes('upsuhd') || name.includes('upscale')
 
-    if (extended && upscale) return 'Extended-Upscale'
-    if (extended) return 'Extended'
-    if (unrated && upscale) return 'Unrated-Upscale'
-    if (unrated) return 'Unrated'
+    const base = extended ? 'Extended' : unrated ? 'Unrated' : imax ? 'IMAX' : null
+    if (base) return upscale ? `${base}-Upscale` : base
     if (upscale) return 'Upscale'
     if (name.includes('director')) return "Director's Cut"
     return null
